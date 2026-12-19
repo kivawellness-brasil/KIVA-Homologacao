@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#234e42">
+  <title>KIVA · Homologação</title>
+  <link rel="stylesheet" href="./chat.css">
+</head>
+<body>
+<section id="login" aria-labelledby="login-title">
+  <strong>KIVA</strong><span>Homologação privada</span>
+  <h1 id="login-title">Acesso ao ambiente de testes</h1>
+  <p>Use a credencial temporária fornecida pela KIVA. Ela é usada somente nesta aba e validada pelo n8n.</p>
+  <form id="login-form">
+    <label for="username">Usuário</label>
+    <input id="username" name="username" type="text" autocomplete="off" maxlength="128" required>
+    <label for="password">Credencial temporária</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" maxlength="256" required>
+    <button type="submit">Acessar</button>
+  </form>
+  <div id="login-status" role="status" aria-live="polite"></div>
+</section>
+<main id="chat" hidden>
+  <header><strong>KIVA</strong><span>Homologação</span><button id="logout" type="button">Sair</button><button id="nova" type="button">Nova conversa</button></header>
+  <section id="log" role="log" aria-label="Histórico da conversa" aria-live="polite">
+    <div id="inicio"><h1>O que você quer saber?</h1><p>Explore os produtos e as políticas da KIVA.</p><button id="sugestao" type="button">Quais saunas a KIVA comercializa?</button></div>
+  </section>
+  <footer><div role="status" id="status" aria-live="polite"></div>
+    <form id="message-form"><textarea aria-label="Pergunta" placeholder="Escreva sua pergunta…" rows="2" maxlength="500" required></textarea><button type="submit">Enviar ↑</button></form>
+    <small>Ambiente de testes · Conversas registradas no BigQuery · Sem WhatsApp</small>
+  </footer>
+</main>
+<script src="./config.js"></script>
+<script src="./chat.js"></script>
+</body>
+</html>

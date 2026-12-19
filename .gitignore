@@ -1,0 +1,7 @@
+.env
+.env.*
+*.pem
+*.pk8
+*.key
+server.cjs
+node_modules/
