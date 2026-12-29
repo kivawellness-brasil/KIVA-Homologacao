@@ -44,6 +44,60 @@ function addMessage(role, text) {
   renderMessage(message);
   saveHistory();
 }
+// O histórico continua armazenando a resposta original, inclusive as citações.
+function splitSources(text) {
+  const heading = /^[ \t]*(?:\*\*)?Fontes recuperadas:?(?:\*\*)?:?[ \t]*\r?\n/im.exec(text);
+  if (!heading) return null;
+  const links = [];
+  for (const line of text.slice(heading.index + heading[0].length).trim().split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const match = /^\s*(?:\[(\d+)\]|(\d+)[.)])\s*(https:\/\/(?:kiva-wellness-brazil\.myshopify\.com|(?:www\.)?kivawellness\.com\.br)\/\S+)\s*$/i.exec(line);
+    // Um formato inesperado deve continuar visível na resposta.
+    if (!match) return null;
+    links.push({ number: match[1] || match[2], url: match[3] });
+  }
+  return links.length ? { body: text.slice(0, heading.index).trimEnd(), links } : null;
+}
+
+function sourceLabel(url) {
+  const path = new URL(url).pathname.split('/').filter(Boolean).pop() || '';
+  let slug = path;
+  try { slug = decodeURIComponent(path); } catch (_) {}
+  const capacity = slug.match(/(?:^|-)(\d+)-pessoas?\b/i);
+  const model = /full-spectrum|radiance/i.test(slug) ? 'Kiva Radiance'
+    : /infravermelho-longo|\brise\b/i.test(slug) ? 'Kiva Rise' : '';
+  if (model) return capacity ? model + ' · ' + capacity[1] + (capacity[1] === '1' ? ' pessoa' : ' pessoas') : model;
+  const title = slug.replace(/[-_]+/g, ' ').trim();
+  return title ? title.charAt(0).toUpperCase() + title.slice(1) : 'Kiva Wellness';
+}
+
+function sourcePanel(links) {
+  const panel = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = 'Fontes recuperadas';
+  const count = document.createElement('span');
+  count.textContent = links.length;
+  summary.append(count);
+  const list = document.createElement('ul');
+  for (const { number, url } of links) {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    const citation = document.createElement('span');
+    citation.textContent = '[' + number + ']';
+    link.append(citation, sourceLabel(url));
+    item.append(link);
+    list.append(item);
+  }
+  panel.append(summary, list);
+  panel.addEventListener('toggle', () => {
+    if (panel.open) panel.scrollIntoView({ block: 'nearest' });
+  });
+  return panel;
+}
+
 function renderMessage([role, text]) {
   el('#inicio').hidden = true;
   const row = document.createElement('article');
@@ -51,13 +105,16 @@ function renderMessage([role, text]) {
   row.className = role;
   label.textContent = role === 'user' ? 'Você' : 'KIVA';
   row.append(label);
-  for (const part of text.split(/(https:\/\/[^\s]+)/g)) {
+  const sources = role === 'bot' && splitSources(text);
+  const body = sources ? sources.body : text;
+  for (const part of body.split(/(https:\/\/[^\s]+)/g)) {
     if (role === 'bot' && /^https:\/\/(?:kiva-wellness-brazil\.myshopify\.com|(?:www\.)?kivawellness\.com\.br)\//i.test(part)) {
       const anchor = document.createElement('a');
       anchor.href = part; anchor.rel = 'noopener noreferrer'; anchor.target = '_blank'; anchor.textContent = part;
       row.append(anchor);
     } else row.append(document.createTextNode(part));
   }
+  if (sources) row.append(sourcePanel(sources.links));
   log.append(row);
   log.scrollTop = log.scrollHeight;
 }
